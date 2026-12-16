@@ -10,3 +10,15 @@ Thumbs.db
 /firmware/Sunny_IR_Transmitter/LanSecrets.h
 /lan/local/
 __pycache__/
+
+# Raspberry Pi Docker configuration and persistent gateway state
+/.env
+/gateway/local/
+
+# Local Xcode state and signing files
+xcuserdata/
+*.xcuserstate
+DerivedData/
+/ios/build/
+*.mobileprovision
+*.p12

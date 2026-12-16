@@ -1,0 +1,55 @@
+name: sunny-smart-home
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    init: true
+    network_mode: host
+    user: "${SUNNY_UID:?Set SUNNY_UID in .env}:${SUNNY_GID:?Set SUNNY_GID in .env}"
+    environment:
+      SUNNY_GATEWAY_DB: /state/gateway.sqlite3
+      SUNNY_IR_CONFIG: /controller/client.json
+    volumes:
+      - type: bind
+        source: "${SUNNY_IR_DIR:?Set SUNNY_IR_DIR in .env}"
+        target: /controller
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /run/avahi-daemon
+        target: /run/avahi-daemon
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./gateway/local/state
+        target: /state
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          from http.client import HTTPConnection
+
+          connection = HTTPConnection("127.0.0.1", 8091, timeout=2)
+          connection.request("GET", "/v1/status")
+          with connection.getresponse() as response:
+              raise SystemExit(0 if response.status == 401 else 1)
+      interval: 20s
+      timeout: 4s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
