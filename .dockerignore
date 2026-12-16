@@ -1,0 +1,9 @@
+**
+!gateway/
+!gateway/Dockerfile
+!gateway/requirements.txt
+!gateway/app.py
+!gateway/storage.py
+!gateway/tokens.py
+!lan/
+!lan/controller.py

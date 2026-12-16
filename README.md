@@ -27,6 +27,10 @@
 
 使用 Raspberry Pi 透過 HTTPS 連接 ESP32-S3，逐一測試三個燈控指令。燒錄、設定及驗收步驟見 [第 2 階段 · 接通屋企區網](docs/Stage_2_LAN.md)。
 
+## Raspberry Pi 閘道與網域
+
+公開 API 使用 `https://smarthome.sunnyipcloud.com`。Docker Compose 部署、權杖和 Cloudflare Tunnel 步驟見 [第 3 階段 · Raspberry Pi 閘道與網域](docs/Stage_3_Gateway.md)。
+
 ## Repository structure
 
 ```text
@@ -58,7 +62,9 @@
 - [ ] Serial 回歸測試及距離測試
 - [x] ESP32-S3 區網 HTTPS 韌體及 Pi 驗收工具
 - [x] Pi 至 ESP32-S3 區網實機驗收
-- [ ] Pi 閘道、網域及 iPhone 實機測試
+- [x] Pi 閘道及手機權杖程式
+- [ ] Pi 部署、Cloudflare Tunnel 及流動數據驗收
+- [ ] iPhone 實機測試
 - [ ] 其他家居設備（包括冷氣）
 
 ## License
