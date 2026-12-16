@@ -1,5 +1,11 @@
 # Changelog
 
+## Raspberry Pi 閘道驗收與 iPhone App v0.2.0 — 2026-12-17
+- 記錄 Cloudflare Tunnel 的 Docker 主機網絡設定及 HTTP 502 排查步驟。
+- 驗證本機和公開 HTTPS 狀態查詢、控制器在線及權杖撤銷。
+- 加入 iOS 17 以上適用的 Xcode 專案。App 連接 `smarthome.sunnyipcloud.com`，驗證手機權杖格式並使用鑰匙圈儲存。
+- 正式版提供電燈開關、小夜燈及色溫切換。ESP32 韌體維持 v0.4.1。
+
 ## v0.4.1 — 2026-12-16
 - 將韌體內嵌的 HTTPS 憑證及私鑰改用 RSA‑2048 DER，處理 ESP32 實機回報的憑證解析失敗。
 - ESP32 取得 Wi-Fi 位址後才顯示 MAC，並在 HTTPS 開始監聽時顯示連接埠。

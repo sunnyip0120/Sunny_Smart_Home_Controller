@@ -31,19 +31,29 @@
 
 公開 API 使用 `https://smarthome.sunnyipcloud.com`。Docker Compose 部署、權杖和 Cloudflare Tunnel 步驟見 [第 3 階段 · Raspberry Pi 閘道與網域](docs/Stage_3_Gateway.md)。
 
+## iPhone App v0.2.0
+
+用 Xcode 開啟 [ios/SunnySmartHome.xcodeproj](ios/SunnySmartHome.xcodeproj)。App 支援 iOS 17 或以上，可切換電燈開關、小夜燈和色溫。首次使用請按[手機設定指南](docs/Stage_3_Gateway.md#iphone-app-v020)簽發和驗證專用權杖。
+
 ## Repository structure
 
 ```text
 .
 ├── README.md
 ├── CHANGELOG.md
+├── compose.yaml
+├── gateway/
+├── ios/
+│   ├── App/
+│   └── SunnySmartHome.xcodeproj/
 ├── .gitignore
 ├── firmware/
 │   └── Sunny_IR_Transmitter/
 │       └── Sunny_IR_Transmitter.ino
 ├── docs/
 │   ├── Sunny_IR_Controller_v0.3.md
-│   └── Stage_2_LAN.md
+│   ├── Stage_2_LAN.md
+│   └── Stage_3_Gateway.md
 ├── ir_codes/
 │   └── light_nec_codes.json
 └── lan/
@@ -63,8 +73,9 @@
 - [x] ESP32-S3 區網 HTTPS 韌體及 Pi 驗收工具
 - [x] Pi 至 ESP32-S3 區網實機驗收
 - [x] Pi 閘道及手機權杖程式
-- [ ] Pi 部署、Cloudflare Tunnel 及流動數據驗收
-- [ ] iPhone 實機測試
+- [x] Pi 部署、Cloudflare Tunnel 及公開 HTTPS 權杖驗收
+- [x] iPhone App v0.2.0 編譯及閘道連線測試
+- [ ] 記錄 iPhone 實機使用流動數據的驗收結果
 - [ ] 其他家居設備（包括冷氣）
 
 ## License

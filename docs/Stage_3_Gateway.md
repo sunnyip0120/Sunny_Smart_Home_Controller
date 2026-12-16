@@ -73,3 +73,38 @@ unset TOKEN
 `action` 支援 `power_toggle`、`night_light` 和 `color_temp_cycle`。在 Pi 上的實機測試可使用同一個 UUID 重複送出同一操作，燈只應切換一次。用同一 ID 改成另一個有效操作應得到 409，未知操作應得到 400。ESP32 在發送前無法連線時回覆 503。閘道在派送後失去回覆時將指令記為 `unknown`。Pi 重啟時，尚未有確定結果的舊指令也會轉為 `unknown`，無需重新派送。
 
 狀態 `ir_sent` 表示 ESP32 完成紅外線發射，實際燈光由現場確認。測試完成後可以撤銷驗收權杖。
+
+## Tunnel 回覆 502 時
+
+如果 Pi 本機的 `/v1/status` 回覆 401，但公開網址回覆 502，先檢查連接器日誌。若出現 `dial tcp 127.0.0.1:8091: connect: connection refused`，檢查連接器和閘道是否共用主機網絡。
+
+本次部署使用專屬的 `cloudflared` 容器。在連接器的 Compose 檔保留原有映像、啟動指令和權杖來源，將 `services.cloudflared.network_mode` 設為 `host`，移除該服務的 `networks` 欄位。兩者同時存在會令 Compose 驗證失敗。其他服務仍需使用的網絡宣告應保留。
+
+在**連接器**的 Compose 目錄執行以下指令。閘道仍然只監聽 `127.0.0.1:8091`。
+
+```bash
+docker compose config -q && docker compose up -d --no-deps cloudflared
+curl -i https://smarthome.sunnyipcloud.com/v1/status
+```
+
+## iPhone App v0.2.0
+
+用 Xcode 開啟 [SunnySmartHome.xcodeproj](../ios/SunnySmartHome.xcodeproj)，選擇 SunnySmartHome scheme。最低系統版本為 iOS 17。實機安裝時在 Signing & Capabilities 選擇開發團隊。
+
+1. 在 Pi 上按上面的步驟簽發手機專用權杖。完整權杖只顯示一次。
+2. 確認 App 顯示 `https://smarthome.sunnyipcloud.com`，貼上 64 個字元的權杖，按「測試連線」。
+3. 顯示「連線成功」後按「完成設定」。App 會將權杖儲存在該裝置的鑰匙圈，舊網域的權杖不會自動轉移。
+4. 在「房間電燈」選擇切換開關、小夜燈或切換色溫。如無法確認指令結果，先檢查現場燈光，以免再次切換。
+
+「清除本機權杖」只移除手機內的副本。要停用權杖，需在 Pi 使用裝置 ID 執行撤銷指令。
+
+## 2026-12-17 驗收紀錄
+
+| 測試 | 結果 |
+| --- | --- |
+| Pi 本機及公開 HTTPS 查詢狀態 | 有效權杖回覆 HTTP 200，`controller_online: true` |
+| 未提供權杖或使用已撤銷的驗收權杖 | HTTP 401，`unauthorized` |
+| App v0.2.0 | Debug 和 Release 編譯通過，模擬器顯示新網域 |
+| Swift 連線程式 | 成功查詢 ESP32 狀態，撤銷驗收權杖後拒絕存取 |
+
+使用者確認已完成測試。未單獨記錄流動數據測試結果。
