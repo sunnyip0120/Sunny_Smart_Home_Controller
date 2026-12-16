@@ -1,0 +1,36 @@
+{
+  "device": "Room LED light",
+  "protocol": "NEC",
+  "address": "0x80",
+  "bits": 32,
+  "bit_order": "LSB first",
+  "carrier_frequency_hz_nominal": 38000,
+  "commands": [
+    {
+      "serial": "1",
+      "name": "power_toggle",
+      "command": "0x01",
+      "raw_data": "0xFE017F80",
+      "hardware_verified": true
+    },
+    {
+      "serial": "2",
+      "name": "night_light",
+      "command": "0x05",
+      "raw_data": "0xFA057F80",
+      "hardware_verified": true,
+      "verification_note": "Verified with previous v0.2 serial key 8"
+    },
+    {
+      "serial": "3",
+      "name": "color_temperature_cycle",
+      "command": "0x06",
+      "raw_data": "0xF9067F80",
+      "hardware_verified": false
+    }
+  ],
+  "notes": [
+    "38 kHz is the standard NEC carrier frequency, not an oscilloscope measurement.",
+    "IR is one-way; no actual device state feedback."
+  ]
+}
