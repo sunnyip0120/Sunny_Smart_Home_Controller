@@ -130,7 +130,7 @@ void startHttps() {
         return;
     }
     server = handle;
-    Serial.printf("[HTTPS] Ready on port %u\n", HTTPS_PORT);
+    Serial.printf("[HTTPS] Listening on port %u\n", HTTPS_PORT);
 }
 
 void maintainLan() {
@@ -159,6 +159,7 @@ void maintainLan() {
             MDNS.end();
             mdnsRunning = false;
         }
+        Serial.printf("[Wi-Fi] MAC %s\n", WiFi.macAddress().c_str());
         Serial.printf("[Wi-Fi] IP %s\n", address.toString().c_str());
         lastServiceAttempt = now - SERVICE_RETRY_MS;
     }
@@ -183,7 +184,7 @@ void setup() {
     IrSender.begin(IR_SEND_PIN);
     irMutex = xSemaphoreCreateMutexStatic(&irMutexStorage);
 
-    Serial.println("Sunny IR Transmitter v0.4");
+    Serial.println("Sunny IR Transmitter v0.4.1");
     for (const auto &action : actions) {
         Serial.printf("%c - %s\n", action.serialKey, action.label);
     }
@@ -191,7 +192,6 @@ void setup() {
     WiFi.persistent(false);
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
-    Serial.printf("[Wi-Fi] MAC %s\n", WiFi.macAddress().c_str());
     lastWiFiRetry = millis();
     WiFi.begin(LAN_WIFI_SSID, LAN_WIFI_PASSWORD);
 #else

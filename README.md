@@ -4,7 +4,7 @@
 
 > ESP32-S3 based smart home controller. Control room lighting using NEC infrared commands through Serial or the LAN HTTPS interface.
 
-## Current firmware — Sunny IR Transmitter v0.4
+## Current firmware — Sunny IR Transmitter v0.4.1
 
 | Serial input | 功能 / Function | NEC Address | NEC Command | 確認狀態 |
 | --- | --- | --- | --- | --- |

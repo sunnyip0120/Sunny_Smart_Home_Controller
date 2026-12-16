@@ -19,7 +19,11 @@ HEADER = LAN_DIR.parent / "firmware/Sunny_IR_Transmitter/LanSecrets.h"
 
 
 def run_openssl(directory, *args):
-    subprocess.run(["openssl", *args], cwd=directory, check=True, stdout=subprocess.DEVNULL)
+    try:
+        subprocess.run(["openssl", *args], cwd=directory, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(error.stderr.strip() or "OpenSSL 未能產生區網憑證。") from None
 
 
 def generate_certificate(directory, host, ip):
@@ -33,15 +37,15 @@ def generate_certificate(directory, host, ip):
     san = f"DNS:{host}" + (f",IP:{ip}" if ip else "")
     (directory / "server.ext").write_text(
         "basicConstraints=critical,CA:FALSE\n"
-        "keyUsage=critical,digitalSignature\n"
+        "keyUsage=critical,digitalSignature,keyEncipherment\n"
         "extendedKeyUsage=serverAuth\n"
         "subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\n"
         f"subjectAltName={san}\n",
         encoding="ascii",
     )
     for name in ("ca", "server"):
-        run_openssl(directory, "genpkey", "-algorithm", "EC", "-pkeyopt",
-                    "ec_paramgen_curve:prime256v1", "-out", f"{name}.key")
+        run_openssl(directory, "genpkey", "-algorithm", "RSA", "-pkeyopt",
+                    "rsa_keygen_bits:2048", "-out", f"{name}.key")
     run_openssl(directory, "req", "-new", "-x509", "-sha256", "-days", "730",
                 "-key", "ca.key", "-config", "ca.cnf", "-out", "ca.pem")
     run_openssl(directory, "req", "-new", "-key", "server.key",
@@ -49,10 +53,21 @@ def generate_certificate(directory, host, ip):
     run_openssl(directory, "x509", "-req", "-sha256", "-days", "365",
                 "-in", "server.csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial",
                 "-extfile", "server.ext", "-out", "server.pem")
+    run_openssl(directory, "x509", "-in", "server.pem", "-outform", "DER", "-out", "server.der")
+    run_openssl(directory, "pkcs8", "-topk8", "-nocrypt", "-in", "server.key",
+                "-outform", "DER", "-out", "server-key.der")
 
 
 def cpp_string(value):
     return '"' + "".join(f"\\{byte:03o}" for byte in value.encode("utf-8")) + '"'
+
+
+def cpp_byte_array(name, value):
+    rows = []
+    for offset in range(0, len(value), 12):
+        row = ", ".join(f"0x{byte:02x}" for byte in value[offset:offset + 12])
+        rows.append(f"    {row},\n")
+    return f"static constexpr uint8_t {name}[] = {{\n" + "".join(rows) + "};\n"
 
 
 def create_private_files(files):
@@ -95,18 +110,19 @@ def main():
     with tempfile.TemporaryDirectory(prefix="sunny-ir-") as temporary:
         directory = Path(temporary)
         generate_certificate(directory, host, args.ip)
-        certificate = (directory / "server.pem").read_text(encoding="ascii")
-        private_key = (directory / "server.key").read_text(encoding="ascii")
+        certificate = (directory / "server.der").read_bytes()
+        private_key = (directory / "server-key.der").read_bytes()
         ca = (directory / "ca.pem").read_text(encoding="ascii")
 
     header = (
         "#pragma once\n"
+        "#include <stdint.h>\n"
         f"static constexpr char LAN_HOST_LABEL[] = {cpp_string(args.hostname)};\n"
         f"static constexpr char LAN_WIFI_SSID[] = {cpp_string(ssid)};\n"
         f"static constexpr char LAN_WIFI_PASSWORD[] = {cpp_string(password)};\n"
         f"static constexpr char LAN_AUTHORIZATION[] = \"Bearer {token}\";\n"
-        f'static constexpr char LAN_CERTIFICATE[] = R"PEM({certificate})PEM";\n'
-        f'static constexpr char LAN_PRIVATE_KEY[] = R"PEM({private_key})PEM";\n'
+        f"{cpp_byte_array('LAN_CERTIFICATE', certificate)}"
+        f"{cpp_byte_array('LAN_PRIVATE_KEY', private_key)}"
     )
     client = {"host": str(args.ip) if args.ip else host, "token": token}
     LOCAL_DIR.mkdir(mode=0o700, exist_ok=True)

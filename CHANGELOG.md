@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.1 — 2026-12-16
+- 將韌體內嵌的 HTTPS 憑證及私鑰改用 RSA‑2048 DER，處理 ESP32 實機回報的憑證解析失敗。
+- ESP32 取得 Wi-Fi 位址後才顯示 MAC，並在 HTTPS 開始監聽時顯示連接埠。
+
 ## v0.4 — 2026-12-16
 - ESP32-S3 加入 Wi-Fi、mDNS 和區網 HTTPS 控制，Serial 可繼續用於實物測試。
 - 新增本機憑證與權杖設定工具，以及 Raspberry Pi 連線驗收程式。

@@ -18,7 +18,7 @@ python3 lan/setup_lan.py
 
 ## 2. 燒錄 ESP32
 
-用 Arduino IDE 開啟 `firmware/Sunny_IR_Transmitter/Sunny_IR_Transmitter.ino`，上傳到 ESP32-S3-N16R8。開啟 Serial Monitor，波特率設為 **115200**。重啟 ESP32，確認出現 `[Wi-Fi] IP …` 和 `[HTTPS] Ready on port 8443`。Serial 會顯示 Wi‑Fi MAC，可用於 DHCP 位址保留。
+用 Arduino IDE 開啟 `firmware/Sunny_IR_Transmitter/Sunny_IR_Transmitter.ino`，上傳到 ESP32-S3-N16R8。開啟 Serial Monitor，波特率設為 **115200**。重啟 ESP32，確認出現 `[Wi-Fi] IP …` 和 `[HTTPS] Listening on port 8443`。Serial 會顯示 Wi‑Fi MAC，可用於 DHCP 位址保留。用 Pi 執行 `status` 確認 TLS 握手和權杖驗證。
 
 ## 3. 在 Pi 執行驗收
 
@@ -27,7 +27,7 @@ Pi 需要 Python 3，毋須額外安裝 Python 套件。從 MacBook 把權杖、
 ```bash
 PI=admin@raspberrypi.local
 ssh "$PI" 'mkdir -p -m 700 ~/sunny-ir-lan'
-scp lan/controller.py lan/local/client.json lan/local/ca.pem "$PI:sunny-ir-lan/"
+scp lan/controller.py lan/local/client.json lan/local/ca.pem "${PI}:sunny-ir-lan/"
 ssh "$PI"
 ```
 
@@ -52,6 +52,16 @@ python3 controller.py --config client.json color_temp_cycle
 | ESP32 恢復供電，再執行 `status` | 控制器在線 | 再手動發送一個指令，確認恢復控制 |
 
 如果 ESP32 顯示 IP 而 Pi 回報 `.local` 名稱無法解析，先在 Pi 執行 `getent hosts sunny-ir.local`。Pi 需要支援 mDNS，兩部裝置也需要容許區網裝置互相通訊。可使用上面的 DHCP 保留位址方法連線。
+
+如果 v0.4 的 Serial 出現 `ESP_ERR_MBEDTLS_X509_CRT_PARSE_FAILED`，更新至 v0.4.1 後，在 MacBook 的專案根目錄備份三個舊設定檔並重新產生憑證。
+
+```bash
+backup="$(mktemp -d lan/local/backup.XXXXXX)"
+mv firmware/Sunny_IR_Transmitter/LanSecrets.h lan/local/ca.pem lan/local/client.json "$backup/"
+python3 lan/setup_lan.py
+```
+
+如果原先指定了固定 IP 或自訂名稱，產生時再使用原有的 `--ip` 或 `--hostname` 參數。用 Arduino IDE 燒錄已更新的韌體，將新產生的 `ca.pem` 和 `client.json` 複製到 Pi，再執行 `status`。
 
 Pi 使用專用 CA 驗證 ESP32 的憑證和名稱，並在 HTTPS 上發送區網專用 Bearer 權杖。ESP32 的回覆確認紅外線發射函式已完成，燈光結果由現場觀察。若傳送後沒有收到有效回覆，指令結果會顯示為無法確認，請先看燈光反應再決定是否重新操作。
 
