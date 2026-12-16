@@ -75,3 +75,7 @@ Pi 使用專用 CA 驗證 ESP32 的憑證和名稱，並在 HTTPS 上發送區�
 | POST | `/actions/color_temp_cycle` | `{"ok":true,"result":"ir_sent","action":"color_temp_cycle"}` |
 
 使用 `Authorization: Bearer <Pi 專用權杖>`，POST 請求不用加入內容。權杖錯誤回覆 HTTP 401，發射器忙碌回覆 HTTP 503。
+
+## 實機驗收紀錄
+
+2026-12-17，使用者確認 Pi 已透過屋企區網連到 ESP32-S3 v0.4.1，並完成電燈開關、小夜燈、分段色溫及 ESP32 斷電重連測試。
