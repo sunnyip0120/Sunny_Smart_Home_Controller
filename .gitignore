@@ -5,3 +5,8 @@ Thumbs.db
 *.log
 *.bak
 *.tmp
+
+# Local Wi-Fi credentials, tokens and certificates
+/firmware/Sunny_IR_Transmitter/LanSecrets.h
+/lan/local/
+__pycache__/
